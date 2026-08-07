@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.env
+data/seen_items.json
+.venv/
+*.log
