@@ -60,6 +60,25 @@ docker compose up -d --build
 docker compose logs -f
 ```
 
+### Sur Railway
+
+Le depot contient un `railway.toml` : Railway detecte automatiquement le
+`Dockerfile` et lance le bot en service de fond (pas de port HTTP a
+exposer, c'est normal pour ce type de worker).
+
+1. Sur [railway.app](https://railway.app) : **New Project > Deploy from
+   GitHub repo**, choisissez `kaka90dz/kaka90dz` et la branche a deployer.
+2. Dans **Settings > Variables** du service, ajoutez ces variables
+   (jamais dans le code ni dans un chat, uniquement ici) :
+   `EBAY_CLIENT_ID`, `EBAY_CLIENT_SECRET`, `EBAY_MARKETPLACE_ID`,
+   `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`.
+3. Dans **Settings > Volumes**, ajoutez un volume monte sur `/app/data`
+   pour conserver `seen_items.json` (l'historique anti-doublons) entre les
+   redeploiements.
+4. Railway build et lance automatiquement `python -m ebay_bot.main` a
+   chaque push sur la branche connectee. Suivez les logs dans l'onglet
+   **Deployments**.
+
 ## 4. Bon a savoir / limites
 
 - L'API Browse ne donne acces qu'aux annonces **actives**, pas a
