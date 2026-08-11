@@ -55,6 +55,12 @@ class EbayClient:
             data={"grant_type": "client_credentials", "scope": SCOPE},
             timeout=15,
         )
+        if not response.ok:
+            logger.error(
+                "Echec authentification eBay OAuth (statut %s): %s",
+                response.status_code,
+                response.text,
+            )
         response.raise_for_status()
         payload = response.json()
         self._token = payload["access_token"]
