@@ -53,10 +53,15 @@ class TelegramNotifier:
                     "parse_mode": "Markdown",
                 },
             )
-        except requests.RequestException:
+        except RuntimeError:
             logger.warning("Echec envoi photo, repli sur message texte", exc_info=True)
             self._send_text(caption)
 
     def _post(self, method: str, payload: dict) -> None:
-        response = requests.post(f"{API_BASE}/bot{self._bot_token}/{method}", data=payload, timeout=15)
-        response.raise_for_status()
+        url = f"{API_BASE}/bot{self._bot_token}/{method}"
+        try:
+            response = requests.post(url, data=payload, timeout=15)
+            response.raise_for_status()
+        except requests.RequestException as exc:
+            status = exc.response.status_code if exc.response is not None else "?"
+            raise RuntimeError(f"Appel Telegram {method} echoue (statut {status})") from None
