@@ -20,7 +20,7 @@ class TelegramNotifier:
     def send_match(self, search_name: str, match: Match) -> None:
         listing = match.listing
         lines = [
-            f"*Pepite trouvee : {search_name}*",
+            f"Pepite trouvee : {search_name}",
             listing.title,
             f"Prix : {listing.price:.2f} {listing.currency}",
         ]
@@ -40,7 +40,7 @@ class TelegramNotifier:
             self._send_text(text)
 
     def _send_text(self, text: str) -> None:
-        self._post("sendMessage", {"chat_id": self._chat_id, "text": text, "parse_mode": "Markdown"})
+        self._post("sendMessage", {"chat_id": self._chat_id, "text": text})
 
     def _send_photo(self, photo_url: str, caption: str) -> None:
         try:
@@ -50,7 +50,6 @@ class TelegramNotifier:
                     "chat_id": self._chat_id,
                     "photo": photo_url,
                     "caption": caption,
-                    "parse_mode": "Markdown",
                 },
             )
         except RuntimeError:
