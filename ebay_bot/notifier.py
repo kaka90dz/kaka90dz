@@ -61,6 +61,8 @@ class TelegramNotifier:
         url = f"{API_BASE}/bot{self._bot_token}/{method}"
         try:
             response = requests.post(url, data=payload, timeout=15)
+            if not response.ok:
+                logger.error("Erreur Telegram %s (statut %s): %s", method, response.status_code, response.text)
             response.raise_for_status()
         except requests.RequestException as exc:
             status = exc.response.status_code if exc.response is not None else "?"
