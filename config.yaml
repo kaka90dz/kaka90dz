@@ -1,0 +1,109 @@
+# Configuration du bot de veille iPhone eBay.
+# Modifiez les valeurs ci-dessous selon les modeles que vous voulez surveiller.
+
+poll_interval_seconds: 300 # frequence de verification (5 min). Restez raisonnable pour respecter les quotas de l'API eBay.
+category_ids:
+  - "9355" # Cell Phones & Smartphones
+result_limit: 50 # nombre d'annonces recuperees par recherche a chaque passage
+sort: newlyListed
+
+# Remise minimale (en %) par rapport au reference_price pour qu'une annonce soit
+# consideree comme une "pepite" meme sans mot-cle de defaut explicite.
+min_discount_pct: 30
+
+# Une recherche par modele que vous voulez suivre. reference_price = prix de revente
+# habituel d'un exemplaire fonctionnel en bon etat, sert a calculer la remise.
+searches:
+  - name: "iPhone 11"
+    query: "iPhone 11"
+    min_price: 40
+    max_price: 150
+    reference_price: 220
+  - name: "iPhone 12"
+    query: "iPhone 12"
+    min_price: 55
+    max_price: 220
+    reference_price: 320
+  - name: "iPhone 13"
+    query: "iPhone 13"
+    min_price: 70
+    max_price: 280
+    reference_price: 430
+  - name: "iPhone 14"
+    query: "iPhone 14"
+    min_price: 90
+    max_price: 350
+    reference_price: 550
+  - name: "iPhone 15"
+    query: "iPhone 15"
+    min_price: 120
+    max_price: 480
+    reference_price: 700
+
+# Mots-cles (insensibles a la casse et aux accents) qui signalent une "pepite":
+# ecran casse, batterie a changer, panne, etc. Il suffit qu'un seul soit present
+# dans le titre ou la description courte.
+include_keywords:
+  - "casse"
+  - "ecran casse"
+  - "ecran fissure"
+  - "vitre cassee"
+  - "cracked screen"
+  - "screen crack"
+  - "batterie"
+  - "battery"
+  - "a changer"
+  - "hs"
+  - "ne s'allume plus"
+  - "won't turn on"
+  - "for parts"
+  - "pour pieces"
+  - "not working"
+  - "defectueux"
+  - "defective"
+  - "faulty"
+  - "en panne"
+  - "a reparer"
+  - "for repair"
+
+# Mots-cles a exclure imperativement (blocage iCloud / Find My / operateur,
+# ou accessoires/pieces detachees qui ne sont pas des telephones) :
+# meme si le prix est tres bas, ces annonces sont ignorees.
+exclude_keywords:
+  - "icloud"
+  - "bloque icloud"
+  - "locked icloud"
+  - "activation lock"
+  - "fmi on"
+  - "find my iphone on"
+  - "mode perdu"
+  - "lost mode"
+  - "verrouille"
+  - "compte icloud"
+  - "identifiant apple"
+  - "coque"
+  - "housse"
+  - "etui"
+  - "pochette"
+  - "sacoche"
+  - "protection ecran"
+  - "verre trempe"
+  - "vitre trempee"
+  - "film protecteur"
+  - "film hydrogel"
+  - "chargeur"
+  - "cable"
+  - "cordon"
+  - "support voiture"
+  - "power bank"
+  - "batterie externe"
+  - "ecouteur"
+  - "airpods"
+  - "adaptateur"
+  - "stylet"
+  - "kit outils"
+  - "kit reparation"
+  - "ecran de remplacement"
+  - "remplacement lcd"
+  - "vitre arriere"
+  - "coque cadre"
