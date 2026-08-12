@@ -1,6 +1,7 @@
 """Envoi des alertes sur Telegram."""
 from __future__ import annotations
 
+import html
 import logging
 
 import requests
@@ -11,6 +12,8 @@ logger = logging.getLogger(__name__)
 
 API_BASE = "https://api.telegram.org"
 
+CURRENCY_SYMBOLS = {"EUR": "€", "USD": "$", "GBP": "£"}
+
 
 class TelegramNotifier:
     def __init__(self, bot_token: str, chat_id: str):
@@ -19,18 +22,23 @@ class TelegramNotifier:
 
     def send_match(self, search_name: str, match: Match) -> None:
         listing = match.listing
+        icon = "🛠️" if match.matched_keywords else "💰"
+        currency = CURRENCY_SYMBOLS.get(listing.currency, listing.currency)
+
         lines = [
-            f"Pepite trouvee : {search_name}",
-            listing.title,
-            f"Prix : {listing.price:.2f} {listing.currency}",
+            f"{icon} <b>Pepite trouvee : {html.escape(search_name)}</b>",
+            "",
+            f"📱 {html.escape(listing.title)}",
+            f"💶 Prix : <b>{listing.price:.2f} {currency}</b>",
         ]
         if match.discount_pct is not None:
-            lines.append(f"Decote estimee : {match.discount_pct:.0f}% vs prix de reference")
+            lines.append(f"📉 Decote estimee : <b>{match.discount_pct:.0f}%</b> vs prix de reference")
         if match.matched_keywords:
-            lines.append(f"Mots-cles : {', '.join(match.matched_keywords)}")
+            lines.append(f"🔧 Mots-cles : {html.escape(', '.join(match.matched_keywords))}")
         if listing.condition:
-            lines.append(f"Etat annonce : {listing.condition}")
-        lines.append(listing.url)
+            lines.append(f"🏷️ Etat annonce : {html.escape(listing.condition)}")
+        lines.append("")
+        lines.append(f'🔗 <a href="{html.escape(listing.url, quote=True)}">Voir l\'annonce sur eBay</a>')
 
         text = "\n".join(lines)
 
@@ -40,7 +48,7 @@ class TelegramNotifier:
             self._send_text(text)
 
     def _send_text(self, text: str) -> None:
-        self._post("sendMessage", {"chat_id": self._chat_id, "text": text})
+        self._post("sendMessage", {"chat_id": self._chat_id, "text": text, "parse_mode": "HTML"})
 
     def _send_photo(self, photo_url: str, caption: str) -> None:
         try:
@@ -50,6 +58,7 @@ class TelegramNotifier:
                     "chat_id": self._chat_id,
                     "photo": photo_url,
                     "caption": caption,
+                    "parse_mode": "HTML",
                 },
             )
         except RuntimeError:
