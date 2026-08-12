@@ -35,9 +35,10 @@ cp .env.example .env
 ```
 
 Editez `config.yaml` :
-- `searches` : la liste des modeles iPhone a suivre, avec `max_price`
-  (budget max) et `reference_price` (prix de revente habituel en bon etat,
-  utilise pour calculer la decote).
+- `searches` : la liste des modeles iPhone a suivre, avec `min_price`
+  (en dessous, ce sont quasi toujours des accessoires/pieces detachees,
+  pas des telephones), `max_price` (budget max) et `reference_price`
+  (prix de revente habituel en bon etat, utilise pour calculer la decote).
 - `include_keywords` / `exclude_keywords` : mots-cles qui font qu'une
   annonce est consideree comme une pepite (casse, batterie...) ou au
   contraire ignoree (iCloud, verrouille...).

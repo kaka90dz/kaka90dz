@@ -16,6 +16,7 @@ class SearchConfig:
     name: str
     query: str
     max_price: float | None = None
+    min_price: float | None = None
     reference_price: float | None = None
 
 
@@ -56,6 +57,7 @@ def load_settings(config_path: str | Path = "config.yaml") -> Settings:
             name=s["name"],
             query=s["query"],
             max_price=s.get("max_price"),
+            min_price=s.get("min_price"),
             reference_price=s.get("reference_price"),
         )
         for s in raw.get("searches", [])

@@ -34,6 +34,7 @@ def run_once(
                 query=search.query,
                 category_ids=settings.category_ids,
                 max_price=search.max_price,
+                min_price=search.min_price,
                 limit=settings.result_limit,
                 sort=settings.sort,
             )

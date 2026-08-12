@@ -72,14 +72,15 @@ class EbayClient:
         query: str,
         category_ids: list[str],
         max_price: float | None,
+        min_price: float | None,
         limit: int,
         sort: str,
     ) -> list[Listing]:
         filters = []
         if category_ids:
             filters.append(f"categoryIds:{{{','.join(category_ids)}}}")
-        if max_price:
-            filters.append(f"price:[..{max_price}]")
+        if max_price or min_price:
+            filters.append(f"price:[{min_price or ''}..{max_price or ''}]")
             filters.append("priceCurrency:EUR")
 
         params = {
