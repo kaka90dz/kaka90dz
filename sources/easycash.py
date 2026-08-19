@@ -63,10 +63,11 @@ REQUEST_DELAY_SECONDS = 3.0
 GRADES = ["A", "B", "C"]
 GRADE_LABELS = {"A": "Parfait état", "B": "Bon état", "C": "État correct"}
 
-# Liste de départ — à ajuster si un modèle ne se charge pas (le slug
-# exact utilisé par EasyCash peut différer légèrement, ex. majuscules,
-# "mini" vs "Mini"). Vérifier /vendez/Smartphones/APPLE/{modele}
-# manuellement si un modèle échoue systématiquement.
+# Liste de départ — à ajuster si un modèle ne se charge pas. Les
+# modèles "mini" sont gérés automatiquement pour la casse (voir
+# _model_slug_variants) : pas besoin d'écrire "Mini" ici. Vérifier
+# /vendez/Smartphones/APPLE/{modele} manuellement si un modèle échoue
+# systématiquement pour une autre raison.
 IPHONE_MODELS = [
     "iPhone SE",
     "iPhone SE (2020)",
@@ -148,11 +149,17 @@ def _extract_colors(soup: BeautifulSoup) -> list[dict]:
 
 def _extract_storage_options(soup: BeautifulSoup) -> list[dict]:
     """Extrait (stockage_Go, href) depuis la page couleur. Pas d'id
-    produit à ce stade — il n'apparaît que sur la page de grade."""
+    produit à ce stade — il n'apparaît que sur la page de grade.
+
+    Le stockage 1 To est affiché "1 000 Go" avec un espace fine
+    insécable (U+202F) comme séparateur de milliers. Sans le retirer,
+    la regex matche uniquement "000 Go" et renvoie 0 au lieu de 1000 —
+    on retire donc tous les espaces (y compris \\u202f/\\u00a0) avant
+    d'appliquer la regex."""
     options = []
     for item in soup.select("div.liste div.item a[data-cy-btn='step_action']"):
         href = item.get("href")
-        text = item.get_text(strip=True)
+        text = re.sub(r"\s+", "", item.get_text(strip=True))
         match = _STORAGE_RE.search(text)
         if not href or not match:
             continue
@@ -188,19 +195,41 @@ def _extract_price(soup: BeautifulSoup) -> Optional[float]:
     return float(match.group(1).replace(",", "."))
 
 
+def _model_slug_variants(model: str) -> list[str]:
+    """Renvoie les variantes de slug à essayer pour un modèle.
+
+    EasyCash est sensible à la casse sur "mini"/"Mini" et — pire —
+    les deux casses renvoient chacune une page 200 avec un
+    sous-ensemble DIFFÉRENT et non-redondant des couleurs réelles
+    (vérifié manuellement : "iPhone 13 mini" et "iPhone 13 Mini"
+    renvoient des couleurs presque totalement disjointes qui, une
+    fois réunies, couvrent l'ensemble des couleurs officielles du
+    modèle). Il faut donc interroger les deux casses et fusionner."""
+    if "mini" in model.lower():
+        base = re.sub(r"(?i)mini", "", model).rstrip()
+        return [f"{base} mini", f"{base} Mini"]
+    return [model]
+
+
 def crawl_model(client: httpx.Client, model: str) -> list[dict]:
     """Parcourt un modèle : toutes ses couleurs, tous ses stockages,
     les 3 grades. Retourne une liste de résultats prêts pour la BDD."""
     results = []
-    model_slug = _slugify_model(model)
-    color_page_url = f"{BASE_URL}/vendez/Smartphones/APPLE/{model_slug}"
 
-    soup = _get(client, color_page_url)
-    if soup is None:
-        logger.warning("Modèle introuvable ou bloqué: %s", model)
-        return results
+    colors = []
+    seen_color_names = set()
+    for variant in _model_slug_variants(model):
+        variant_slug = _slugify_model(variant)
+        color_page_url = f"{BASE_URL}/vendez/Smartphones/APPLE/{variant_slug}"
+        soup = _get(client, color_page_url)
+        if soup is None:
+            continue
+        for color in _extract_colors(soup):
+            if color["name"] in seen_color_names:
+                continue
+            seen_color_names.add(color["name"])
+            colors.append(color)
 
-    colors = _extract_colors(soup)
     if not colors:
         logger.warning("Aucune couleur trouvée pour %s — slug probablement incorrect", model)
         return results
